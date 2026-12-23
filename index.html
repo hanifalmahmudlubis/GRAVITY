@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GRAVITY, laboratorium fisika di browser</title>
+    <meta name="description" content="Tarik, lempar, dan ubah gaya pada benda. Empat meja percobaan: gravitasi, tumbukan, magnet, dan orbit." />
+    <meta name="theme-color" content="#B5D3C3" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#tumbukan">Lewati meja pertama</a>
+    <header class="bar">
+      <a class="brand" href="#gravitasi">Gravity</a>
+      <nav aria-label="Meja percobaan">
+        <a href="#gravitasi">Gravitasi</a>
+        <a href="#tumbukan">Tumbukan</a>
+        <a href="#magnet">Magnet</a>
+        <a href="#orbit">Orbit</a>
+      </nav>
+      <button class="key" id="pause" type="button" aria-pressed="false">Jeda</button>
+    </header>
+
+    <main>
+      <section class="hero" id="gravitasi" aria-labelledby="judul">
+        <div class="stage">
+          <canvas id="bench" tabindex="0" role="application" aria-label="Meja gravitasi. Huruf GRAVITY dan beberapa benda padat." aria-describedby="bench-help"></canvas>
+          <div class="hero-text">
+            <h1 id="judul">Tarik, lempar, ubah gayanya.</h1>
+            <p>Tujuh huruf ini baja padat. Ambil satu dan lempar ke dinding, lalu pindahkan seluruh ruangan ke Jupiter.</p>
+            <button class="key main" id="drop" type="button">Jatuhkan huruf</button>
+          </div>
+        </div>
+        <div class="console">
+          <fieldset>
+            <legend>Kursor</legend>
+            <div class="switch" id="tools">
+              <label><input type="radio" name="tool" value="pegang" checked /><span>Pegang</span></label>
+              <label><input type="radio" name="tool" value="tarik" /><span>Tarik</span></label>
+              <label><input type="radio" name="tool" value="tolak" /><span>Tolak</span></label>
+              <label><input type="radio" name="tool" value="pusar" /><span>Pusar</span></label>
+            </div>
+            <label class="range"><span>Kekuatan</span><input id="power" type="range" min="0.25" max="2" step="0.05" value="1" /><output id="power-out">100%</output></label>
+          </fieldset>
+          <fieldset class="with-dial">
+            <legend>Gravitasi</legend>
+            <div class="dial" id="dial"></div>
+            <div>
+              <div class="switch" id="planets"></div>
+              <label class="range"><span>Besar</span><input id="g" type="range" min="0" max="25" step="0.01" value="9.81" /><output id="g-out">9,8 m/s²</output></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Tambah benda</legend>
+            <div class="keys">
+              <button class="key" type="button" data-add="baja">Baja</button>
+              <button class="key" type="button" data-add="karet">Karet</button>
+              <button class="key" type="button" data-add="kayu">Kayu</button>
+              <button class="key" type="button" data-add="magnet">Magnet</button>
+            </div>
+            <div class="keys"><button class="key" type="button" id="shake">Lempar semua</button></div>
+          </fieldset>
+        </div>
+        <p class="sr" id="bench-help">Tekan N untuk memilih benda berikutnya, tombol panah untuk mendorongnya, dan spasi untuk menjatuhkan atau menyusun huruf.</p>
+      </section>
+
+      <section class="lab collide" id="tumbukan" aria-labelledby="h-tumbukan">
+        <div class="lab-head">
+          <div class="prose">
+            <h2 id="h-tumbukan">Yang ringan terpental, yang berat nyaris tak peduli</h2>
+            <p>Geser salah satu kereta lalu lepaskan. Rel ini meniupkan udara, jadi tidak ada gesekan yang mencuri laju.</p>
+            <p>Kertas di bawah rel mencatat posisi setiap saat. Garis tegak berarti diam, garis miring berarti bergerak, dan patahan berarti tumbukan.</p>
+          </div>
+          <div class="panel">
+            <label class="range"><span>Massa kiri</span><input id="m1" type="range" min="1" max="8" step="0.5" value="1" /><output></output></label>
+            <label class="range"><span>Massa kanan</span><input id="m2" type="range" min="1" max="8" step="0.5" value="4" /><output></output></label>
+            <label class="range"><span>Kelentingan</span><input id="e" type="range" min="0" max="1" step="0.05" value="1" /><output></output></label>
+            <button class="key main" id="launch" type="button">Tumbukkan</button>
+          </div>
+        </div>
+        <canvas id="track" tabindex="0" role="application" aria-label="Rel udara dengan dua kereta. Panah kiri dan kanan mendorong kereta kiri, tambah Shift untuk kereta kanan."></canvas>
+        <div class="ledger">
+          <table>
+            <caption>Tumbukan terakhir</caption>
+            <thead><tr><td></td><th scope="col">Sebelum</th><th scope="col">Sesudah</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Momentum</th><td id="p0">belum ada</td><td id="p1">belum ada</td></tr>
+              <tr><th scope="row">Energi gerak</th><td id="k0">belum ada</td><td id="k1">belum ada</td></tr>
+            </tbody>
+          </table>
+          <p id="verdict">Tumbukkan kedua kereta, lalu bandingkan angkanya.</p>
+        </div>
+      </section>
+
+      <section class="lab magnet" id="magnet" aria-labelledby="h-magnet">
+        <div class="side">
+          <div class="prose">
+            <h2 id="h-magnet">Serbuk besi menunjukkan yang tak terlihat</h2>
+            <p>Tiap butir berputar mengikuti medan di tempatnya. Dekatkan dua magnet: U dan S saling menyambar, U dan U saling menghindar.</p>
+          </div>
+          <div class="panel">
+            <label class="range"><span>Kuat magnet</span><input id="mk" type="range" min="0" max="2" step="0.05" value="1" /><output></output></label>
+            <div class="keys">
+              <button class="key main" id="flip" type="button">Balik kutub</button>
+              <button class="key" id="turn" type="button">Putar 45°</button>
+              <button class="key" id="more" type="button">Tambah magnet</button>
+              <button class="key" id="tidy" type="button">Susun ulang</button>
+            </div>
+            <p class="hint">Tombol bekerja pada magnet bergaris kuning. Ketuk magnet lain untuk memilihnya.</p>
+          </div>
+        </div>
+        <canvas id="magnets" tabindex="0" role="application" aria-label="Meja magnet dilihat dari atas. N memilih magnet berikutnya, panah mendorong, F membalik kutub, R memutar."></canvas>
+      </section>
+
+      <section class="lab orbit" id="orbit" aria-labelledby="h-orbit">
+        <canvas id="sky" tabindex="0" role="application" aria-label="Bintang dengan satelit yang mengitarinya. Spasi meluncurkan satelit ke orbit lingkaran."></canvas>
+        <div class="orbit-text">
+          <h2 id="h-orbit">Orbit adalah jatuh yang selalu meleset</h2>
+          <p>Tarik satelit ke belakang seperti ketapel, lihat lintasannya, lalu lepaskan. Terlalu pelan ia jatuh ke bintang, terlalu cepat ia tak kembali.</p>
+        </div>
+        <div class="orbit-panel">
+          <label class="range"><span>Massa bintang</span><input id="gm" type="range" min="0.25" max="3" step="0.05" value="1" /><output></output></label>
+          <div class="keys">
+            <button class="key main" id="circle" type="button">Luncurkan orbit lingkaran</button>
+            <button class="key" id="clear" type="button">Hapus satelit</button>
+          </div>
+          <p class="hint" id="sky-status" role="status">Belum ada satelit.</p>
+        </div>
+      </section>
+
+      <section class="lab notes" id="catatan" aria-labelledby="h-catatan">
+        <h2 id="h-catatan">Yang disederhanakan di lab ini</h2>
+        <dl>
+          <div><dt>Ukuran</dt><dd>Seratus piksel dianggap satu meter, jadi di layar laptop huruf di meja pertama tingginya sekitar dua meter.</dd></div>
+          <div><dt>Udara</dt><dd>Hambatannya hampir nol. Yang tersisa hanya sedikit redaman supaya tumpukan bisa diam.</dd></div>
+          <div><dt>Magnet</dt><dd>Tiap magnet dihitung sebagai dua titik kutub. Kekuatannya memakai skala layar, bukan tesla.</dd></div>
+          <div><dt>Satelit</dt><dd>Hanya bintang yang menarik. Antarsatelit tidak saling memengaruhi.</dd></div>
+        </dl>
+        <a class="key main" href="#gravitasi">Kembali ke meja pertama</a>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -94,10 +94,16 @@ export function makeLetter(char: string, size: number): LetterBody {
   }
 }
 
+export interface Box extends Vec {
+  w: number
+  h: number
+}
+
 export interface Room {
   width: number
   height: number
-  resize(w: number, h: number): void
+  /** `solids` adalah kotak padat tambahan di dalam ruangan, misalnya judul halaman. */
+  resize(w: number, h: number, solids?: Box[]): void
   /** Batasi laju dan kembalikan benda yang terlanjur di luar. */
   contain(bodies: Matter.Body[]): void
 }
@@ -107,7 +113,7 @@ export function makeRoom(engine: Matter.Engine): Room {
   const room: Room = {
     width: 0,
     height: 0,
-    resize(w, h) {
+    resize(w, h, solids = []) {
       room.width = w
       room.height = h
       Composite.remove(engine.world, walls)
@@ -118,6 +124,7 @@ export function makeRoom(engine: Matter.Engine): Room {
         Bodies.rectangle(w / 2, -half, w + WALL * 2, WALL, o),
         Bodies.rectangle(-half, h / 2, WALL, h + WALL * 2, o),
         Bodies.rectangle(w + half, h / 2, WALL, h + WALL * 2, o),
+        ...solids.map((s) => Bodies.rectangle(s.x + s.w / 2, s.y + s.h / 2, s.w, s.h, o)),
       ]
       Composite.add(engine.world, walls)
     },
@@ -143,7 +150,8 @@ export function makeRoom(engine: Matter.Engine): Room {
 export class Grab {
   body: Matter.Body | null = null
   target: Vec = { x: 0, y: 0 }
-  newtons = 0
+  /** Gaya yang sedang diberikan, dalam newton. */
+  force: Vec = { x: 0, y: 0 }
   private local: Vec = { x: 0, y: 0 }
 
   start(body: Matter.Body, p: Vec): void {
@@ -154,6 +162,10 @@ export class Grab {
 
   move(p: Vec): void {
     this.target = p
+  }
+
+  get newtons(): number {
+    return Math.hypot(this.force.x, this.force.y)
   }
 
   get point(): Vec {
@@ -173,7 +185,7 @@ export class Grab {
     const a = springAccel(this.target, at, pv, 17 * Math.sqrt(power), 0.8, 30000 * power)
     const si = { x: a.x / PX_PER_M, y: a.y / PX_PER_M }
     applyAccel(b, si, at)
-    this.newtons = b.mass * Math.hypot(si.x, si.y)
+    this.force = { x: si.x * b.mass, y: si.y * b.mass }
     Body.setAngularVelocity(b, Body.getAngularVelocity(b) * 0.985)
   }
 
@@ -182,7 +194,7 @@ export class Grab {
     if (!this.body) return 0
     const v = velocityOf(this.body)
     this.body = null
-    this.newtons = 0
+    this.force = { x: 0, y: 0 }
     return Math.hypot(v.x, v.y)
   }
 }

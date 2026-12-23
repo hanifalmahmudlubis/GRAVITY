@@ -41,8 +41,17 @@ Skala: 16, 18, 22, 32, 48, lalu `clamp()` untuk judul utama. Baris isi maksimal 
 
 ## Daftar periksa
 
-- [ ] Kontras teks 4,5:1, grafik 3:1
-- [ ] Target sentuh 44 px
-- [ ] Fokus terlihat di dinding, kertas, dan bagian gelap
-- [ ] Semua seretan punya padanan tombol atau keyboard
-- [ ] Bebas gulir horizontal di 375, 768, 1024, 1440 px
+- [x] Kontras teks 4,5:1, grafik 3:1
+- [x] Target sentuh 44 px
+- [x] Fokus terlihat di dinding, kertas, dan bagian gelap
+- [x] Semua seretan punya padanan tombol atau keyboard
+- [x] Bebas gulir horizontal di 375, 768, 1024, 1440 px
+- [x] Kuning hanya untuk gaya, kendali aktif, dan tindakan utama
+
+## Bahan benda
+
+| Token | Nilai | Benda |
+|---|---|---|
+| `--steel` | `#587069` | Bola baja, rel |
+| `--wood` | `#B98A55` | Balok kayu |
+| `--paper` | `#E4EFE7` | Bola karet |

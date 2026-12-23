@@ -9,7 +9,7 @@ src/styles.css        token dan tata letak
 src/core/             loop, kanvas, penunjuk, dunia Matter bersama
 src/physics/          fungsi murni, tanpa DOM, diuji
 src/labs/             satu berkas per meja: keadaan, gambar, kendali
-src/ui/dial.ts        piringan arah gravitasi
+src/ui/               piringan arah gravitasi dan pengikat slider
 tests/                Vitest untuk src/physics dan src/core
 ```
 
